@@ -14,12 +14,26 @@
             --card-bg: rgba(255, 255, 255, 0.9);
             --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.05);
             --shadow-bold: 0 20px 40px rgba(0, 0, 0, 0.1);
+            --toggle-bg: #dfe6e9;
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #2d3436 0%, #000000 100%);
+            --accent-color: #a29bfe;
+            --accent-hover: #6c5ce7;
+            --text-main: #dfe6e9;
+            --text-sub: #b2bec3;
+            --card-bg: rgba(45, 52, 54, 0.9);
+            --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.3);
+            --shadow-bold: 0 20px 40px rgba(0, 0, 0, 0.5);
+            --toggle-bg: #636e72;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
         body {
@@ -31,6 +45,26 @@
             align-items: center;
             color: var(--text-main);
             overflow: hidden;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--toggle-bg);
+            border: none;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-soft);
+            z-index: 10;
         }
 
         .container {
@@ -47,7 +81,7 @@
             box-shadow: var(--shadow-soft);
             text-align: center;
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .card:hover {
@@ -94,7 +128,7 @@
             transform: translateY(0);
         }
 
-        button {
+        .btn-new {
             padding: 1rem 2rem;
             background: linear-gradient(to right, var(--accent-color) 0%, var(--accent-hover) 100%);
             color: white;
@@ -108,12 +142,12 @@
             outline: none;
         }
 
-        button:hover {
+        .btn-new:hover {
             transform: scale(1.02);
             box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
         }
 
-        button:active {
+        .btn-new:active {
             transform: scale(0.98);
         }
 
@@ -128,6 +162,10 @@
     </style>
 </head>
 <body>
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-label="테마 변경">
+        🌞
+    </button>
+
     <div class="container">
         <div class="card">
             <div class="quote-icon">"</div>
@@ -135,7 +173,7 @@
                 <p id="quote">명언을 불러오는 중...</p>
                 <p id="author"></p>
             </div>
-            <button onclick="newQuote()">새로운 명언</button>
+            <button class="btn-new" onclick="newQuote()">새로운 명언</button>
         </div>
     </div>
 
@@ -155,6 +193,7 @@
 
         const quoteText = document.getElementById('quote');
         const authorText = document.getElementById('author');
+        const themeToggle = document.getElementById('theme-toggle');
 
         function newQuote() {
             // Fade out
@@ -172,8 +211,24 @@
             }, 300);
         }
 
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateToggleButton(newTheme);
+        }
+
+        function updateToggleButton(theme) {
+            themeToggle.innerText = theme === 'dark' ? '🌙' : '🌞';
+        }
+
         // Initial load
         window.onload = () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateToggleButton(savedTheme);
             newQuote();
         };
     </script>
