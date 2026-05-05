@@ -1,14 +1,181 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hello World</title>
-  <link href='/style.css' rel='stylesheet'>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 명언 - 랜덤 명언 생성기</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --accent-color: #667eea;
+            --accent-hover: #764ba2;
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.05);
+            --shadow-bold: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background: var(--bg-gradient);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 450px;
+            perspective: 1000px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            padding: 3rem 2rem;
+            border-radius: 24px;
+            box-shadow: var(--shadow-soft);
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-bold);
+        }
+
+        .quote-icon {
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+        }
+
+        #quote-container {
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        #quote {
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease;
+        }
+
+        #author {
+            font-size: 1rem;
+            color: var(--text-sub);
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.5s ease 0.1s;
+        }
+
+        #quote.show, #author.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        button {
+            padding: 1rem 2rem;
+            background: linear-gradient(to right, var(--accent-color) 0%, var(--accent-hover) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 2.5rem 1.5rem;
+            }
+            #quote {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
 </head>
 <body>
-  <h1>Hello, world!</h1>
-  <button onclick="console.log('hello');">Press me</button>
-  <script defer type="text/javascript" src="/main.js"></script>
+    <div class="container">
+        <div class="card">
+            <div class="quote-icon">"</div>
+            <div id="quote-container">
+                <p id="quote">명언을 불러오는 중...</p>
+                <p id="author"></p>
+            </div>
+            <button onclick="newQuote()">새로운 명언</button>
+        </div>
+    </div>
+
+    <script>
+        const quotes = [
+            { text: "삶이 있는 한 희망은 있다.", author: "키케로" },
+            { text: "산다는 것 그것은 치열한 전투이다.", author: "로망로랑" },
+            { text: "언제나 현재에 집중할 수 있다면 행복할 것이다.", author: "파울로 코엘료" },
+            { text: "피할 수 없으면 즐겨라.", author: "로버트 엘리엇" },
+            { text: "한 번의 실패와 영원한 실패를 혼동하지 마라.", author: "F.스콧 피츠제럴드" },
+            { text: "오랫동안 꿈을 그리는 사람은 마침내 그 꿈을 닮아간다.", author: "앙드레 말로" },
+            { text: "행복은 습관이다, 그것을 몸에 익혀라.", author: "허버드" },
+            { text: "자신을 믿어라. 자신의 능력을 신뢰하라.", author: "노먼 빈센트 필" },
+            { text: "성공은 최종적인 것이 아니며, 실패는 치명적인 것이 아니다. 중요한 것은 계속하는 용기다.", author: "윈스턴 처칠" },
+            { text: "당신이 할 수 있다고 믿든 할 수 없다고 믿든, 당신이 믿는 대로 될 것이다.", author: "헨리 포드" }
+        ];
+
+        const quoteText = document.getElementById('quote');
+        const authorText = document.getElementById('author');
+
+        function newQuote() {
+            // Fade out
+            quoteText.classList.remove('show');
+            authorText.classList.remove('show');
+
+            setTimeout(() => {
+                const idx = Math.floor(Math.random() * quotes.length);
+                quoteText.innerText = quotes[idx].text;
+                authorText.innerText = "- " + quotes[idx].author;
+
+                // Fade in
+                quoteText.classList.add('show');
+                authorText.classList.add('show');
+            }, 300);
+        }
+
+        // Initial load
+        window.onload = () => {
+            newQuote();
+        };
+    </script>
 </body>
 </html>

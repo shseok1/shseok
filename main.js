@@ -1,1 +1,1 @@
-// Add JS here
+// This file is no longer used. All logic is in index.html
